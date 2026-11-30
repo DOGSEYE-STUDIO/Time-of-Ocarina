@@ -52,7 +52,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -66,7 +66,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 16
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -90,7 +90,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -111,6 +111,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -118,20 +131,20 @@ TextureImporter:
       name: orbes_0
       rect:
         serializedVersion: 2
-        x: 2
-        y: 3
-        width: 28
-        height: 41
+        x: 0
+        y: 0
+        width: 32
+        height: 48
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: bf8acc7beaf011ef0800000000000000
-      internalID: -139312870389405445
+      spriteID: 90b9cf942ea9a814d980b3bc59d317e7
+      internalID: -596159189
       vertices: []
       indices: 
       edges: []
@@ -140,20 +153,20 @@ TextureImporter:
       name: orbes_1
       rect:
         serializedVersion: 2
-        x: 34
-        y: 3
-        width: 28
-        height: 41
+        x: 32
+        y: 0
+        width: 32
+        height: 48
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 6123b65b3ee3a6160800000000000000
-      internalID: 7019492116932538902
+      spriteID: f63c57987e8a4e442b895e5a8c056e4c
+      internalID: 2097347142
       vertices: []
       indices: 
       edges: []
@@ -162,20 +175,20 @@ TextureImporter:
       name: orbes_2
       rect:
         serializedVersion: 2
-        x: 66
-        y: 3
-        width: 28
-        height: 41
+        x: 64
+        y: 0
+        width: 32
+        height: 48
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 5f2a59d1458c4b7b0800000000000000
-      internalID: -5209318605361667339
+      spriteID: d06119b1d568d3c479d759ab1c5cafc5
+      internalID: 518427030
       vertices: []
       indices: 
       edges: []
@@ -184,20 +197,20 @@ TextureImporter:
       name: orbes_3
       rect:
         serializedVersion: 2
-        x: 98
-        y: 3
-        width: 28
-        height: 41
+        x: 96
+        y: 0
+        width: 32
+        height: 48
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 37d339561cb3fc730800000000000000
-      internalID: 4021498694084017523
+      spriteID: 4fb400e677e86dd4c8656e3aed31200f
+      internalID: 182520033
       vertices: []
       indices: 
       edges: []
@@ -206,20 +219,20 @@ TextureImporter:
       name: orbes_4
       rect:
         serializedVersion: 2
-        x: 130
-        y: 3
-        width: 28
-        height: 41
+        x: 128
+        y: 0
+        width: 32
+        height: 48
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 45268d9bac02932e0800000000000000
-      internalID: -2145647692391882156
+      spriteID: a61452c76618a3b4f9637970c246b82f
+      internalID: -2132316925
       vertices: []
       indices: 
       edges: []
@@ -228,20 +241,20 @@ TextureImporter:
       name: orbes_5
       rect:
         serializedVersion: 2
-        x: 162
-        y: 3
-        width: 28
-        height: 41
+        x: 160
+        y: 0
+        width: 32
+        height: 48
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 65aef1f758337f4f0800000000000000
-      internalID: -795110160751138218
+      spriteID: fa1cd16367d82e040a29d56036ae4110
+      internalID: -725793634
       vertices: []
       indices: 
       edges: []
@@ -250,7 +263,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -258,14 +271,16 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":6.0,"y":1.0},"gridSpriteSize":{"x":32.0,"y":48.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      orbes_0: -139312870389405445
-      orbes_1: 7019492116932538902
-      orbes_2: -5209318605361667339
-      orbes_3: 4021498694084017523
-      orbes_4: -2145647692391882156
-      orbes_5: -795110160751138218
+      orbes_0: -596159189
+      orbes_1: 2097347142
+      orbes_2: 518427030
+      orbes_3: 182520033
+      orbes_4: -2132316925
+      orbes_5: -725793634
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
