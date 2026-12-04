@@ -21,9 +21,23 @@ public class EnemyTumbadora : EnemyBase
     [SerializeField] private LayerMask _capaParedes;
     [SerializeField] private float _tiempoAturdida = 2f;
     [SerializeField] private Color _colorAturdida = new Color(0.8f, 1f, 1f);
-    [SerializeField] private Sprite[] _framesVuelo;
-    [SerializeField] private Sprite[] _framesAtaque;
-    [SerializeField] private Sprite[] _framesMuerte;
+    [Header("Rodar")]
+    [SerializeField] private Sprite[] _rodarArriba;
+    [SerializeField] private Sprite[] _rodarAbajo;
+    [SerializeField] private Sprite[] _rodarIzquierda;
+    [SerializeField] private Sprite[] _rodarDerecha;
+    [Header("Sprint")]
+    [SerializeField] private Sprite[] _sprintArriba;
+    [SerializeField] private Sprite[] _sprintAbajo;
+    [SerializeField] private Sprite[] _sprintIzquierda;
+    [SerializeField] private Sprite[] _sprintDerecha;
+    [Header("Aturdida y muerte")]
+    [SerializeField] private Sprite[] _aturdirHorizontal;
+    [SerializeField] private Sprite[] _aturdirVertical;
+    [SerializeField] private Sprite[] _recuperarHorizontal;
+    [SerializeField] private Sprite[] _recuperarVertical;
+    [SerializeField] private Sprite[] _muerteHorizontal;
+    [SerializeField] private Sprite[] _muerteVertical;
     [SerializeField] private float _fps = 10f;
     [SerializeField] private float _fpsAtaque = 12f;
     [SerializeField] private GameObject _poof;
@@ -53,7 +67,7 @@ public class EnemyTumbadora : EnemyBase
 
         // Nivel 1
         State activo = _fsmTumbadora.CreateState("Activo", new SubsystemAction(_fsmActivo));
-        State aturdido = _fsmTumbadora.CreateState("Aturdido", new FunctionalAction(AturdidoEntrar, null, AturdidoSalir));
+        State aturdido = _fsmTumbadora.CreateState("Aturdido", new FunctionalAction(AturdidoEntrar, AturdidoActualizar, AturdidoSalir));
         State morir = _fsmTumbadora.CreateState("Morir", new FunctionalAction(MorirEntrar, MorirActualizar, null));
 
         // Nivel 2
@@ -146,23 +160,24 @@ public class EnemyTumbadora : EnemyBase
         _rb.linearVelocity = direccion * velocidad;
         _mirada = direccion;
 
-        if (direccion.x != 0f)
-        {
-            _visual.flipX = direccion.x > 0f;
-        }
+        if (velocidad > 0f) _tiempoAnimacion += Time.deltaTime;
 
-        _tiempoAnimacion += Time.deltaTime;
+        Sprite[] frames = _enSprint
+            ? SegunDireccion(_sprintArriba, _sprintAbajo, _sprintIzquierda, _sprintDerecha)
+            : SegunDireccion(_rodarArriba, _rodarAbajo, _rodarIzquierda, _rodarDerecha);
+        float fps = _enSprint ? _fpsAtaque : _fps;
+        _visual.sprite = frames[(int)(_tiempoAnimacion * fps) % frames.Length];
+    }
 
-        if (_enSprint)
-        {
-            int frame = (int)(_tiempoAnimacion * _fpsAtaque);
-            _visual.sprite = _framesAtaque[Mathf.Min(frame, _framesAtaque.Length - 1)];
-        }
-        else
-        {
-            int frame = (int)(_tiempoAnimacion * _fps);
-            _visual.sprite = _framesVuelo[frame % _framesVuelo.Length];
-        }
+    private bool MiraEnHorizontal()
+    {
+        return Mathf.Abs(_mirada.x) >= Mathf.Abs(_mirada.y);
+    }
+
+    private Sprite[] SegunDireccion(Sprite[] arriba, Sprite[] abajo, Sprite[] izquierda, Sprite[] derecha)
+    {
+        if (MiraEnHorizontal()) return _mirada.x > 0f ? derecha : izquierda;
+        return _mirada.y > 0f ? arriba : abajo;
     }
 
     private Vector2 DireccionAleatoria()
@@ -217,7 +232,8 @@ public class EnemyTumbadora : EnemyBase
 
     private Status PerseguirActualizar()
     {
-        Mover(DireccionAlJugador(), _velocidadPersecucion);
+        bool descansando = Time.time < _finUltimoSprint + _esperaEntreSprints;
+        Mover(DireccionAlJugador(), descansando ? 0f : _velocidadPersecucion);
         return Status.Running;
     }
 
@@ -250,16 +266,31 @@ public class EnemyTumbadora : EnemyBase
     private void AturdidoEntrar()
     {
         _enSprint = false;
-        _visual.sprite = _framesVuelo[0];
+        _tiempoAnimacion = 0f;
         _rb.linearVelocity = Vector2.zero;
         _visual.color = _colorAturdida;
         _aturdida = true;
+    }
+
+    private Status AturdidoActualizar()
+    {
+        Sprite[] inicio = MiraEnHorizontal() ? _aturdirHorizontal : _aturdirVertical;
+        Sprite[] fin = MiraEnHorizontal() ? _recuperarHorizontal : _recuperarVertical;
+        float empiezaFin = _tiempoAturdida - fin.Length / _fps;
+
+        Sprite[] frames = _tiempoAnimacion < empiezaFin ? inicio : fin;
+        float tiempo = _tiempoAnimacion < empiezaFin ? _tiempoAnimacion : _tiempoAnimacion - empiezaFin;
+        _visual.sprite = frames[Mathf.Min((int)(tiempo * _fps), frames.Length - 1)];
+
+        _tiempoAnimacion += Time.deltaTime;
+        return Status.Running;
     }
 
     private void AturdidoSalir()
     {
         _visual.color = Color.white;
         _aturdida = false;
+        _tiempoAnimacion = 0f;
     }
 
     private void MorirEntrar()
@@ -274,14 +305,16 @@ public class EnemyTumbadora : EnemyBase
     {
         int frame = (int)(_tiempoAnimacion * _fpsAtaque);
 
-        if (frame >= _framesMuerte.Length)
+        Sprite[] frames = MiraEnHorizontal() ? _muerteHorizontal : _muerteVertical;
+
+        if (frame >= frames.Length)
         {
             Polvo(1f);
             base.Die();
             return Status.Success;
         }
 
-        _visual.sprite = _framesMuerte[frame];
+        _visual.sprite = frames[frame];
         _tiempoAnimacion += Time.deltaTime;
         return Status.Running;
     }
