@@ -3,6 +3,8 @@ using BehaviourAPI.Core;
 using BehaviourAPI.Core.Actions;
 using BehaviourAPI.Core.Perceptions;
 using BehaviourAPI.StateMachines;
+using BehaviourAPI.UnityToolkit;
+using MelenitasDev.SoundsGood;
 using UnityEngine;
 
 public class EnemyBat : EnemyBase
@@ -20,13 +22,25 @@ public class EnemyBat : EnemyBase
     [SerializeField] private float _radioHuida = 4f; //distancia a la que huye del jugador
     [SerializeField] private float _velocidadHuida = 3.5f;
     [SerializeField] private float _distanciaAtaque = 1.5f; //distancia para animacion de atacar
+    [SerializeField] private float _distanciaPared = 1.5f; //a que distancia mira si hay pared
+    [SerializeField] private float _tiempoAturdido = 2f;
+    [SerializeField] private Color _colorAturdido = new Color(0.8f, 1f, 1f);
+    [SerializeField] private float _tiempoEmpujon = 0.2f; //tiempo sin moverse tras el golpe
+    [SerializeField] private float _duracionMuerte = 0.5f; //lo que dura la animacion de morir
+    [SerializeField] private GameObject _poof;
 
     public Manada manada; //Manada del murcielago
+    public bool estaAturdido;
 
     private static List<EnemyBat> _murcielagos = new List<EnemyBat>(); //lista compartida de murcielagos vivos
     private SpriteRenderer _visual;
     private Animator _animator;
+    private FSM _fsmBat;
     private FSM _fsmActivo;
+    private PushPerception _golpeFrisbee;
+    private PushPerception _sinVida;
+    private float _tiempoEmpujado;
+    private float _tiempoMuriendo;
     private Vector2 _puntoDeambular;
     private float _tiempoDeambulando;
 
@@ -35,7 +49,13 @@ public class EnemyBat : EnemyBase
         _visual = GetComponentInChildren<SpriteRenderer>();
         _animator = GetComponentInChildren<Animator>();
 
+        _fsmBat = new FSM();
         _fsmActivo = new FSM();
+
+        // Nivel 1
+        State activo = _fsmBat.CreateState("Activo", new SubsystemAction(_fsmActivo));
+        State aturdido = _fsmBat.CreateState("Aturdido", new FunctionalAction(AturdidoEntrar, AturdidoActualizar, AturdidoSalir));
+        State morir = _fsmBat.CreateState("Morir", new FunctionalAction(MorirEntrar, MorirActualizar, null));
 
         // Nivel 2
         State solitario = _fsmActivo.CreateState("Movimiento solitario", new FunctionalAction(null, SolitarioActualizar, null));
@@ -48,8 +68,17 @@ public class EnemyBat : EnemyBase
         _fsmActivo.CreateTransition("Manada de 3 o mas", enManada, ataque, new ConditionPerception(ManadaAtacando));
         _fsmActivo.CreateTransition("Manada deshecha", enManada, solitario, new ConditionPerception(Solo));
         _fsmActivo.CreateTransition("Queda 1 miembro", ataque, solitario, new ConditionPerception(Solo));
+        _fsmActivo.CreateTransition("Vuelve a la manada", ataque, enManada, new ConditionPerception(ManadaTranquila));
 
-        _fsmActivo.Start();
+        // Transiciones nivel 1
+        StateTransition golpeado = _fsmBat.CreateTransition("Golpeado por frisbee", activo, aturdido, statusFlags: StatusFlags.None);
+        _golpeFrisbee = new PushPerception(golpeado);
+        _fsmBat.CreateTransition("Stun terminado", aturdido, activo, new UnityTimePerception(_tiempoAturdido));
+        StateTransition muereActivo = _fsmBat.CreateTransition("Sin vida activo", activo, morir, statusFlags: StatusFlags.None);
+        StateTransition muereAturdido = _fsmBat.CreateTransition("Sin vida aturdido", aturdido, morir, statusFlags: StatusFlags.None);
+        _sinVida = new PushPerception(muereActivo, muereAturdido);
+
+        _fsmBat.Start();
     }
 
     private void OnEnable()
@@ -66,8 +95,32 @@ public class EnemyBat : EnemyBase
 
     private void Update()
     {
-        BuscarManada();
-        _fsmActivo.Update();
+        if (!estaAturdido && _rb.simulated) BuscarManada(); //ni aturdido ni muerto
+        _fsmBat.Update();
+    }
+
+    public override void Aturdir()
+    {
+        _golpeFrisbee.Fire();
+    }
+
+    public override void Die()
+    {
+        _sinVida.Fire();
+    }
+
+    public override void OnSwordHit()
+    {
+        _tiempoEmpujado = _tiempoEmpujon;
+        base.OnSwordHit();
+    }
+
+    //Solo hace dano atacando
+    protected override void OnCollisionStay2D(Collision2D collision)
+    {
+        if (estaAturdido || !ManadaAtacando()) return;
+
+        base.OnCollisionStay2D(collision);
     }
 
     private bool Solo()
@@ -123,13 +176,67 @@ public class EnemyBat : EnemyBase
         _animator.Play("Volar");
     }
 
+    private void AturdidoEntrar()
+    {
+        estaAturdido = true;
+        _rb.linearVelocity = Vector2.zero;
+        _visual.color = _colorAturdido;
+        _animator.speed = 0f; //se queda quieto
+    }
+
+    private Status AturdidoActualizar()
+    {
+        if (_tiempoEmpujado > 0f) _tiempoEmpujado -= Time.deltaTime; //dejar que lo empujen
+        else _rb.linearVelocity = Vector2.zero;
+
+        return Status.Running;
+    }
+
+    private void AturdidoSalir()
+    {
+        estaAturdido = false;
+        _visual.color = Color.white;
+        _animator.speed = 1f;
+    }
+
+    private void MorirEntrar()
+    {
+        if (manada != null) manada.Quitar(this); //avisar a la manada
+        _murcielagos.Remove(this);
+        _rb.simulated = false;
+        _visual.color = Color.white;
+        _tiempoMuriendo = 0f;
+        _animator.Play("Morir");
+        new Sound(SFX.MuerteEnemigo).SetOutput(Output.SFX).SetRandomPitch().Play();
+    }
+
+    private Status MorirActualizar()
+    {
+        _tiempoMuriendo += Time.deltaTime;
+
+        if (_tiempoMuriendo < _duracionMuerte) return Status.Running;
+
+        if (_poof != null) Instantiate(_poof, transform.position, Quaternion.identity); //polvo
+        base.Die();
+        return Status.Success;
+    }
+
     //Huir o deambular
     private Vector2 HuirODeambular()
     {
         if (JugadorCerca())
         {
-            Vector2 alejarse = _rb.position - (Vector2)PlayerController.Instance.transform.position;
-            return _rb.position + alejarse; //punto en direccion contraria
+            Vector2 alejarse = (_rb.position - (Vector2)PlayerController.Instance.transform.position).normalized;
+            float[] angulos = { 0f, 45f, -45f, 90f, -90f, 135f, -135f };
+
+            foreach (float angulo in angulos)
+            {
+                Vector2 direccion = Quaternion.Euler(0f, 0f, angulo) * alejarse; //girar la direccion
+
+                if (!HayPared(direccion)) return _rb.position + direccion * _distanciaPared; //primera libre
+            }
+
+            return _rb.position + alejarse;
         }
 
         _tiempoDeambulando -= Time.deltaTime;
@@ -141,6 +248,19 @@ public class EnemyBat : EnemyBase
         }
 
         return _puntoDeambular;
+    }
+
+    //Pared
+    private bool HayPared(Vector2 direccion)
+    {
+        foreach (RaycastHit2D choque in Physics2D.CircleCastAll(_rb.position, 0.2f, direccion, _distanciaPared))
+        {
+            if (choque.collider.isTrigger) continue;
+
+            if (choque.rigidbody == null || choque.rigidbody.bodyType != RigidbodyType2D.Dynamic) return true; //ni jugador ni enemigo
+        }
+
+        return false;
     }
 
     //Buscar manada
@@ -156,6 +276,12 @@ public class EnemyBat : EnemyBase
 
     private void Mover(Vector2 destino, float velocidadMaxima)
     {
+        if (_tiempoEmpujado > 0f) //dejar que lo empujen
+        {
+            _tiempoEmpujado -= Time.deltaTime;
+            return;
+        }
+
         //Direccion objetivo
         Vector2 haciaDestino = destino - _rb.position;
 

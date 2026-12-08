@@ -53,7 +53,7 @@ public class EnemyBase : ASwordInteractable
     {
     }
 
-    private void OnCollisionStay2D(Collision2D collision)
+    protected virtual void OnCollisionStay2D(Collision2D collision)
     {
         PlayerHealth player = collision.gameObject.GetComponent<PlayerHealth>();
 

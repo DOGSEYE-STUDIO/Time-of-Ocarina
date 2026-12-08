@@ -8,7 +8,7 @@ public class Manada
     public Vector2 objetivo; //adonde va el grupo, lo decide el lider
 
     //Lider
-    public EnemyBat Lider => miembros[0]; //el primero de la lista
+    public EnemyBat Lider => miembros.Find(bat => !bat.estaAturdido); //el primero no aturdido
 
     //Juntar
     public static void Juntar(EnemyBat a, EnemyBat b)

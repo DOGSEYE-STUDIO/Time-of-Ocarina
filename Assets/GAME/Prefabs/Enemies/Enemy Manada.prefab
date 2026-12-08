@@ -160,6 +160,24 @@ MonoBehaviour:
   _sfxPlayer: {fileID: 541876651422355072}
   _velocidad: 2.5
   _pesoObjetivo: 2
+  _radioSeparacion: 1.5
+  _pesoSeparacion: 4
+  _pesoCohesion: 1
+  _pesoAlineacion: 1
+  _radioVecinos: 6
+  _anguloVision: 270
+  _radioUnion: 2
+  _radioDeambular: 3
+  _radioHuida: 4
+  _velocidadHuida: 3.5
+  _distanciaAtaque: 1.5
+  _distanciaPared: 1.5
+  _tiempoAturdido: 2
+  _colorAturdido: {r: 0.8, g: 1, b: 1, a: 1}
+  _tiempoEmpujon: 0.2
+  _duracionMuerte: 0.5
+  _poof: {fileID: 3922907185297753138, guid: f65dade26d88ca3469b9d3d5465ab46f, type: 3}
+  estaAturdido: 0
 --- !u!1 &3808845573193154515
 GameObject:
   m_ObjectHideFlags: 0
